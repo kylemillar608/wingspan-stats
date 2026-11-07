@@ -209,6 +209,11 @@ Thresholds are in `js/rules.js`. Preview any date with `?today=YYYY-MM-DD`.
 
 **Hall of Fame**
 
+Click (or tap) any award to see **everyone's standing** for it: each player's own value, best
+first. Equal values share a place, and players who don't qualify yet are listed last with the
+reason. For single-game records it shows each player's personal best (or worst). The standings
+follow the season picker.
+
 | 🏆 Records & Glory | | 💀 Shame & Misfortune | |
 |---|---|---|---|
 | 👑 The Emperor | most wins | 🪶 The Grounded Bird | lowest single score |

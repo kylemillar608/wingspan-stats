@@ -810,12 +810,50 @@ function awardCard(a) {
        ${a.provisional ? `<span class="flag">${esc(a.provisional)}</span>` : ''}`
     : `<div class="award-empty">${esc(a.empty || 'Not yet awarded.')}</div>`;
   return `
-    <article class="award">
+    <article class="award" data-award="${esc(a.id)}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${esc(a.name)}: see everyone’s standing">
       <div class="award-top"><span class="award-icon" aria-hidden="true">${a.icon}</span><h3 class="award-name">${esc(a.name)}</h3></div>
       ${body}
-      <div class="award-def">${esc(a.definition)}</div>
+      <div class="award-def"><span>${esc(a.definition)}</span><span class="award-more" aria-hidden="true">Standings ›</span></div>
     </article>`;
 }
+
+// ── Standings panel: everyone's value for one award ──
+
+function openStandings(id) {
+  const { awards, stats, season } = scoped();
+  const a = awards.find((x) => x.id === id);
+  if (!a) return;
+  const row = (r) => `
+    <li class="st-row${r.rank === 1 ? ' top' : ''}${r.rank == null ? ' na' : ''}">
+      <span class="st-rank">${r.rank ?? '–'}</span>
+      <span class="st-who">${pname(r.player)}${r.detail || r.note ? `<span class="st-detail">${esc(r.detail || r.note)}</span>` : ''}</span>
+      <span class="st-value">${esc(r.valueText || '—')}</span>
+    </li>`;
+  const tied = new Set(a.standings.filter((r) => r.rank != null).map((r) => r.rank)).size < a.standings.filter((r) => r.rank != null).length;
+  const sheet = $('#standings');
+  sheet.innerHTML = `
+    <div class="sheet-head">
+      <span class="award-icon" aria-hidden="true">${a.icon}</span>
+      <div class="sheet-title"><h2 id="standings-title">${esc(a.name)}</h2><p>${esc(a.definition)}</p></div>
+      <button class="icon-btn sheet-close" type="button" data-action="close-sheet" aria-label="Close">×</button>
+    </div>
+    <ol class="standings">${a.standings.map(row).join('')}</ol>
+    <p class="footnote">${esc(scopeName(season))} · ${plural(stats.games.length, 'game')}${tied ? ' · equal values share a place' : ''}</p>`;
+  sheet.showModal();
+}
+
+document.addEventListener('click', (e) => {
+  const card = e.target.closest('[data-award]');
+  if (card) openStandings(card.dataset.award);
+  if (e.target.closest('[data-action="close-sheet"]') || e.target === $('#standings')) $('#standings').close(); // × or backdrop
+});
+document.addEventListener('keydown', (e) => {
+  const card = e.target.closest?.('[data-award]');
+  if (card && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    openStandings(card.dataset.award);
+  }
+});
 
 // ─────────────────────────── History ───────────────────────────
 

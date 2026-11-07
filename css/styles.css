@@ -1564,6 +1564,144 @@ details.data-table td {
   font-size: 0.76rem;
   color: var(--ink-3);
 }
+/* Award cards open the standings panel. */
+.award[data-award] {
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.award[data-award]:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.award-def {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+.award-more {
+  flex: none;
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .award[data-award],
+  .award[data-award]:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ── Standings panel (a centred window; a bottom sheet on phones) ── */
+dialog.sheet {
+  width: min(540px, calc(100% - 32px));
+  max-height: min(82vh, 680px);
+  padding: 18px 20px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+  overflow: auto;
+}
+dialog.sheet[open] {
+  animation: sheet-in 0.2s ease;
+}
+dialog.sheet::backdrop {
+  background: rgba(16, 22, 18, 0.45);
+  backdrop-filter: blur(2px);
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (max-width: 639px) {
+  dialog.sheet {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    border-radius: 20px 20px 0 0;
+    border-bottom: 0;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.sheet[open] {
+    animation: none;
+  }
+}
+.sheet-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: start;
+  margin-bottom: 12px;
+}
+.sheet-title h2 {
+  font-size: 1.3rem;
+}
+.sheet-title p {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: var(--ink-2);
+}
+.sheet-close {
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--ink-2);
+}
+.standings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.st-row {
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.st-rank {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--ink-3);
+  text-align: center;
+}
+.st-row.top .st-rank {
+  color: var(--glory-ink);
+}
+.st-who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.st-detail {
+  font-size: 0.8rem;
+  color: var(--ink-3);
+}
+.st-value {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.st-row.top .st-value {
+  font-weight: 700;
+}
+.st-row.na .st-value,
+.st-row.na .pname {
+  color: var(--ink-3);
+}
+
 .award .flag {
   font-size: 0.74rem;
   color: var(--warn-ink);

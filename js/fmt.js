@@ -34,7 +34,7 @@ export function listNames(names) {
 export const gameRange = (from, to) => (from === to ? `Game ${from}` : `Games ${from}–${to}`);
 
 export const gameList = (nums) =>
-  nums.length === 1 ? `Game ${nums[0]}` : `Games ${listNames(nums.map(String))}`;
+  !nums.length ? '' : nums.length === 1 ? `Game ${nums[0]}` : `Games ${listNames(nums.map(String))}`;
 
 // A game's date for display: "Mon, Nov 3, 2026" (in the viewer's locale), or
 // the sheet's original text if it couldn't be read.
