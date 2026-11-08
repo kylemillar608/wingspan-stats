@@ -811,9 +811,9 @@ function awardCard(a) {
     : `<div class="award-empty">${esc(a.empty || 'Not yet awarded.')}</div>`;
   return `
     <article class="award" data-award="${esc(a.id)}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${esc(a.name)}: see everyone’s standing">
-      <div class="award-top"><span class="award-icon" aria-hidden="true">${a.icon}</span><h3 class="award-name">${esc(a.name)}</h3></div>
+      <div class="award-top"><span class="award-icon" aria-hidden="true">${a.icon}</span><h3 class="award-name">${esc(a.name)}</h3><span class="award-chev" aria-hidden="true">›</span></div>
       ${body}
-      <div class="award-def"><span>${esc(a.definition)}</span><span class="award-more" aria-hidden="true">Standings ›</span></div>
+      <div class="award-def">${esc(a.definition)}</div>
     </article>`;
 }
 

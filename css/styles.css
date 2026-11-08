@@ -1573,17 +1573,19 @@ details.data-table td {
   transform: translateY(-2px);
   box-shadow: var(--shadow);
 }
-.award-def {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 12px;
+.award-chev {
+  margin-left: auto;
+  align-self: flex-start;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--ink-3);
+  opacity: 0.55;
+  transition: opacity 0.15s ease, color 0.15s ease;
 }
-.award-more {
-  flex: none;
+.award[data-award]:hover .award-chev,
+.award[data-award]:focus-visible .award-chev {
+  opacity: 1;
   color: var(--accent);
-  font-weight: 600;
-  white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
   .award[data-award],
