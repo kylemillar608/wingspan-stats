@@ -1569,9 +1569,20 @@ details.data-table td {
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
-.award[data-award]:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow);
+/* Hover effects only where there's a real pointer; phones keep "hover" stuck
+   on whatever was last tapped. */
+@media (hover: hover) and (pointer: fine) {
+  .award[data-award]:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+  .award[data-award]:hover .award-chev {
+    opacity: 1;
+    color: var(--accent);
+  }
+}
+.award[data-award] {
+  -webkit-tap-highlight-color: transparent;
 }
 .award-chev {
   margin-left: auto;
@@ -1582,7 +1593,6 @@ details.data-table td {
   opacity: 0.55;
   transition: opacity 0.15s ease, color 0.15s ease;
 }
-.award[data-award]:hover .award-chev,
 .award[data-award]:focus-visible .award-chev {
   opacity: 1;
   color: var(--accent);

@@ -842,17 +842,29 @@ function openStandings(id) {
   sheet.showModal();
 }
 
+// Opened from the keyboard? Then closing leaves focus on the card (so keyboard
+// users keep their place). Opened by tap or click, closing drops focus, so
+// no browser leaves a focus ring glowing around the card.
+let standingsViaKeyboard = false;
+
 document.addEventListener('click', (e) => {
   const card = e.target.closest('[data-award]');
-  if (card) openStandings(card.dataset.award);
+  if (card) {
+    standingsViaKeyboard = false;
+    openStandings(card.dataset.award);
+  }
   if (e.target.closest('[data-action="close-sheet"]') || e.target === $('#standings')) $('#standings').close(); // × or backdrop
 });
 document.addEventListener('keydown', (e) => {
   const card = e.target.closest?.('[data-award]');
   if (card && (e.key === 'Enter' || e.key === ' ')) {
     e.preventDefault();
+    standingsViaKeyboard = true;
     openStandings(card.dataset.award);
   }
+});
+$('#standings').addEventListener('close', () => {
+  if (!standingsViaKeyboard) document.activeElement?.blur();
 });
 
 // ─────────────────────────── History ───────────────────────────
