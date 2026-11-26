@@ -49,13 +49,19 @@ const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 const pIndex = (p) => state.stats.players.indexOf(p);
-const pc = (p) => `--pc: var(--p${pIndex(p) + 1})`;
+// Players past the 6th have no colour of their own, so they fall back to grey.
+const pc = (p) => `--pc: var(--p${pIndex(p) + 1}, var(--ink-3))`;
+// Podium % only means something when someone can miss the podium.
+const showPodium = () => state.stats.players.length > 3;
 const pname = (p) => `<span class="pname" style="${pc(p)}"><span class="swatch"></span>${esc(p)}</span>`;
 const pnames = (ps) => ps.map(pname).join(' ');
-const medals = (s) =>
-  `<span class="medals" aria-label="${s.gold} gold, ${s.silver} silver, ${s.bronze} bronze">
-    <span class="medal g" title="1st place">${s.gold}</span><span class="medal s" title="2nd place">${s.silver}</span><span class="medal b" title="3rd place">${s.bronze}</span>
+// Two-player games have no 3rd place, so no bronze.
+const medals = (s) => {
+  const bronze = state.stats.players.length >= 3;
+  return `<span class="medals" aria-label="${s.gold} gold, ${s.silver} silver${bronze ? `, ${s.bronze} bronze` : ''}">
+    <span class="medal g" title="1st place">${s.gold}</span><span class="medal s" title="2nd place">${s.silver}</span>${bronze ? `<span class="medal b" title="3rd place">${s.bronze}</span>` : ''}
   </span>`;
+};
 const placeBadge = (place, shared) =>
   `<span class="place p${Math.min(place, 4)}" title="${ordinal(place)} place${shared ? ' (shared)' : ''}">${ordinal(place)}${shared ? '=' : ''}</span>`;
 
@@ -544,6 +550,7 @@ function leaderboardTable(stats) {
           <th scope="col">Games</th><th scope="col">Wins</th><th class="l" scope="col">Medals</th>
           <th scope="col">Win %</th><th scope="col">Total pts</th><th scope="col">Avg</th>
           <th scope="col">Median</th><th scope="col"><abbr title="Average finishing position (1 = always first)">Avg place</abbr></th>
+          ${showPodium() ? '<th scope="col"><abbr title="Share of games finishing in the top three">Podium %</abbr></th>' : ''}
         </tr></thead>
         <tbody>${stats.leaderboard
           .map(
@@ -559,6 +566,7 @@ function leaderboardTable(stats) {
             <td>${fmtAvg(r.avg)}</td>
             <td>${fmtNum(r.median)}</td>
             <td>${fmtAvg(r.avgPlace)}</td>
+            ${showPodium() ? `<td>${fmtPct(r.podiumPct)}</td>` : ''}
           </tr>`,
           )
           .join('')}</tbody>
@@ -661,6 +669,7 @@ function renderPlayers(el) {
             ${stat('Wins', s.wins, s.sharedWins ? `incl. ${plural(s.sharedWins, 'shared win')}` : '')}
             ${stat('Win rate', fmtPct(s.winPct))}
             ${stat('Avg placement', fmtAvg(s.avgPlace), '1.0 = always first')}
+            ${showPodium() ? stat('Podium finishes', fmtPct(s.podiumPct), 'top three') : ''}
             ${stat('Medals', medals(s))}
           </dl>
         </div>

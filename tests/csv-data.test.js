@@ -61,10 +61,23 @@ test('header errors are explicit', () => {
   assert.throws(() => interpretCsv('Jen\n1'), /at least 2/);
 });
 
-test('unexpected player count is a warning, not a failure', () => {
-  const d = interpretCsv('A,B\n1,2\n');
+test('any number of players from 2 to 6 loads without a warning', () => {
+  for (const n of [2, 3, 4, 5, 6]) {
+    const names = Array.from({ length: n }, (_, i) => `P${i + 1}`);
+    const scores = names.map((_, i) => 100 - i);
+    const d = interpretCsv(`${names.join(',')}\n${scores.join(',')}\n`, { requireDate: false, requireWinner: false });
+    assert.deepEqual(d.players, names);
+    assert.equal(d.games.length, 1);
+    assert.deepEqual(d.warnings, [], `${n} players`);
+  }
+});
+
+test('more than 6 players is a warning about colours, not a failure', () => {
+  const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+  const d = interpretCsv(`${names.join(',')}\n97,96,95,94,93,92,91\n`, { requireDate: false, requireWinner: false });
   assert.equal(d.games.length, 1);
-  assert.match(d.warnings[0].message, /Expected 3 players/);
+  assert.equal(d.warnings.length, 1);
+  assert.match(d.warnings[0].message, /Found 7 players/);
 });
 
 test('a link to the site in the header row is not a player (real sheet, 2026-11-03)', () => {

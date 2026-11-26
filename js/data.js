@@ -48,6 +48,8 @@ function columnLetter(index) {
   return s;
 }
 
+export const MAX_COLOURED_PLAYERS = 6;
+
 const isBlank = (v) => v == null || String(v).trim() === '';
 
 /**
@@ -109,8 +111,9 @@ export function interpretRows(rows, { dateOrder = 'MDY', requireDate = false, re
     }
     seen.add(key);
   }
-  if (playerCols.length !== 3) {
-    warn('check', headerRow, `Expected 3 players but found ${playerCols.length} (${playerCols.map((p) => p.name).join(', ')}).`);
+  // Any number of players works; there are only enough distinct colours for 6.
+  if (playerCols.length > MAX_COLOURED_PLAYERS) {
+    warn('check', headerRow, `Found ${playerCols.length} players. Only the first ${MAX_COLOURED_PLAYERS} get their own colour; the rest are shown in grey.`);
   }
   if (requireDate && meta.date == null) {
     warn('check', headerRow, 'No Date column was found, so games have no dates. Add a column headed "Date".');

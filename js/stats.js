@@ -115,6 +115,8 @@ export function computeStats({ players, games }) {
       silver: places.filter((x) => x === 2).length,
       bronze: places.filter((x) => x === 3).length,
       winPct: n ? wins / n : null,
+      // Top-three finishes. Only shown with 4+ players (with 3, it's always 100%).
+      podiumPct: n ? places.filter((x) => x <= 3).length / n : null,
       total: scores.reduce((a, b) => a + b, 0),
       avg: mean(scores),
       median: median(scores),

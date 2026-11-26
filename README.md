@@ -1,6 +1,6 @@
 # Wingspan Stats
 
-A static website for our three-player Wingspan games. It reads the scores live from a
+A static website for our Wingspan games (any fixed group of players; ours is three). It reads the scores live from a
 published Google Sheet and calculates the leaderboard, player profiles, Hall of Fame, charts and
 game history in the browser. There's no backend, no build step and no cost.
 
@@ -59,7 +59,7 @@ at the top of the page, in row order, in two groups:
   "Tie" on a clear win, or names the wrong players for a tie. The scores always win a
   disagreement.
 * *Columns:* no Date or Winner column, a duplicated Date/Winner column, values in a column with no
-  heading, or not exactly 3 players
+  heading, or more than 6 players (only 6 colours)
 
 Thresholds live in `js/rules.js`, and the expected columns (`requireDate`, `requireWinner`) live in
 `js/config.js`. Only a sheet that can't be read at all (empty, no player names, or a duplicated
@@ -193,7 +193,8 @@ Every page reads from those modules, so each rule is defined once.
   before them, where *k* = min(5, ⌊games ÷ 2⌋). Both windows slide forward with every game. It
   needs 4+ games and is labelled "small sample" while *k* < 5.
 * The leaderboard ranks by wins, then average placement, then average score, then total points.
-  Podium % is left out because with three players everyone is on the podium every game.
+  Podium % (top-three finishes) appears only with 4+ players, since with three everyone is always
+  on the podium. A two-player group has no bronze medals.
 
 **Head-to-head** compares each pair of players game by game: whoever scored higher "beats" the
 other, regardless of who won the game overall, and equal scores are ties. The Nemesis award goes
