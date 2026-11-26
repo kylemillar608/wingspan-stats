@@ -7,6 +7,7 @@ import { computeAwards } from './awards.js';
 import { computeRecap } from './recap.js';
 import { demoCsv } from './demo.js';
 import { BIRTHDAYS, birthdaysOn, previewDate } from './birthdays.js';
+import { resolveSource } from './source.js';
 import { groupByPeriod, honours, playerHonours, seasonOf } from './periods.js';
 import { activity, birthdayGames, onThisDay } from './activity.js';
 import { destroyCharts, renderActivity, renderCumulativeWins, renderRollingAverage, renderPlayerScores } from './charts.js';
@@ -15,6 +16,12 @@ import { fmtAvg, fmtDate, fmtInt, fmtShortDate, fmtNum, fmtPct, fmtSigned, gameL
 // ─────────────────────────── State ───────────────────────────
 
 const DEMO = new URLSearchParams(location.search).has('demo');
+// Which sheet to read: ours, or another group's via ?sheet=… (see source.js).
+const SOURCE = resolveSource(location.search);
+// Links within the site keep the ?sheet=… so you stay on the same group's scores.
+const withSheet = (extra = '') => { const q = [SOURCE.query, extra].filter(Boolean).join('&'); return q ? `?${q}` : './'; };
+// The birthdays are our group's; another sheet's players don't get them.
+const PLAYER_BIRTHDAYS = SOURCE.isDefault ? BIRTHDAYS : {};
 const VIEWS = ['overview', 'players', 'hall', 'history'];
 
 const state = {
@@ -63,7 +70,8 @@ async function load({ background = false } = {}) {
     render();
   }
   try {
-    const text = DEMO ? demoCsv() : await fetchCsvText();
+    if (!DEMO && SOURCE.error) throw SOURCE.error;
+    const text = DEMO ? demoCsv() : await fetchCsvText(SOURCE.csvUrl);
     const data = interpretCsv(text, { dateOrder: CONFIG.dateOrder, requireDate: CONFIG.requireDate, requireWinner: CONFIG.requireWinner });
     state.data = data;
     state.stats = computeStats(data);
@@ -163,7 +171,7 @@ let confettiShown = false;
 // Today's birthday people, spelled as in the sheet when they're in it.
 function birthdayPeople() {
   const players = state.stats?.players || [];
-  return birthdaysOn(today()).map((n) => players.find((p) => p.toLowerCase() === n.toLowerCase()) || n);
+  return birthdaysOn(today(), PLAYER_BIRTHDAYS).map((n) => players.find((p) => p.toLowerCase() === n.toLowerCase()) || n);
 }
 
 function birthdayLine(names) {
@@ -250,10 +258,10 @@ function errorCard(err) {
       <ul class="hints">${hints.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
       <div class="actions">
         <button class="btn btn-primary" type="button" data-action="retry">Try again</button>
-        ${DEMO ? '' : `<a class="btn" href="${esc(CONFIG.csvUrl)}" target="_blank" rel="noopener">Open the CSV link</a>`}
-        ${DEMO ? '' : '<a class="btn" href="?demo#overview">Preview with demo data</a>'}
+        ${DEMO || !SOURCE.csvUrl ? '' : `<a class="btn" href="${esc(SOURCE.csvUrl)}" target="_blank" rel="noopener">Open the CSV link</a>`}
+        ${DEMO ? '' : `<a class="btn" href="${esc(withSheet('demo'))}#overview">Preview with demo data</a>`}
       </div>
-      <p class="state-tech">No scores are shown because real data could not be loaded. Source: ${esc(DEMO ? 'demo' : CONFIG.csvUrl)}</p>
+      <p class="state-tech">No scores are shown because real data could not be loaded. Source: ${esc(DEMO ? 'demo' : SOURCE.csvUrl || 'invalid ?sheet= link')}</p>
     </div>`;
 }
 
@@ -618,7 +626,7 @@ function renderPlayers(el) {
     ...won.seasons.map((x) => `🏅 ${esc(x)} champion`),
     won.months.length ? `🌟 Player of the month${won.months.length > 1 ? ` ×${won.months.length}` : ''} (${esc(won.months.join(', '))})` : '',
   ].filter(Boolean);
-  const birthday = Object.entries(BIRTHDAYS).find(([n]) => n.toLowerCase() === player.toLowerCase())?.[1];
+  const birthday = Object.entries(PLAYER_BIRTHDAYS).find(([n]) => n.toLowerCase() === player.toLowerCase())?.[1];
   const bdayGames = birthdayGames(stats.games, birthday, RULES.birthdayWindowDays);
   const bdayAvg = bdayGames.length ? bdayGames.reduce((a, g) => a + g.scores[player], 0) / bdayGames.length : null;
   const bdayWins = bdayGames.filter((g) => g.placeOf[player] === 1).length;
@@ -1037,11 +1045,11 @@ addEventListener('resize', () => {
   }
 });
 
-$('#sheet-link').href = CONFIG.sheetUrl;
+if (SOURCE.sheetUrl) $('#sheet-link').href = SOURCE.sheetUrl;
 if (DEMO) {
   const b = $('#demo-banner');
   b.hidden = false;
-  b.innerHTML = 'DEMO MODE · these are invented sample games, not real scores. <a href="./">Show real scores →</a>';
+  b.innerHTML = `DEMO MODE · these are invented sample games, not real scores. <a href="${esc(withSheet())}">Show real scores →</a>`;
 }
 
 load();

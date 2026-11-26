@@ -89,6 +89,21 @@ It prints every game, the leaderboard and every award.
 
 ---
 
+### Another group's sheet
+
+Another group can use the same site with their own sheet. Publish it to the web as CSV (File →
+Share → Publish to web → the score tab → Comma-separated values, with "Automatically republish"
+on) and take the `2PACX-…` ID from the link (between `/d/e/` and `/pub`):
+
+```
+https://kylemillar608.github.io/wingspan-stats/?sheet=2PACX-1v…
+```
+
+Add `&gid=…` from the published link if the scores aren't on the first tab. Only a bare published
+ID is accepted, never a full URL. Links within the site keep the `?sheet=` part, the footer links to
+that sheet's published view, and the birthday easter egg is switched off (those birthdays are ours).
+A home-screen install opens our sheet, so bookmark the full link instead.
+
 ## Running locally
 
 Browsers won't load JavaScript modules from `file://`, so preview through a local server:
